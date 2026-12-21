@@ -1,0 +1,8 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "Session UUID Badge",
+  "description": "Lightweight read-only titlebar badge showing the active conversation short UUID with full hover tooltip and one-click copy.",
+  "has_web_ui": false
+}

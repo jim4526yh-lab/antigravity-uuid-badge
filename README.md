@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/platform-macOS-000000?logo=apple&logoColor=white" alt="macOS" />
   <img src="https://img.shields.io/badge/dependencies-zero-2ea44f" alt="Zero Dependencies" />
   <a href="https://github.com/jim4526yh-lab/antigravity-uuid-badge/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/jim4526yh-lab/antigravity-uuid-badge/test.yml?label=tests" alt="Tests" /></a>
-  <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-red.svg" alt="License: MITNC-1.1" /></a>
 </p>
 
 <p align="center">

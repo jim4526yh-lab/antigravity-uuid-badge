@@ -1,35 +1,114 @@
-# Session UUID Badge
+<p align="center">
+  <img src="assets/logo.svg" width="84" alt="Session UUID Badge logo" />
+</p>
 
-轻量、纯只读的 **Google Antigravity** 桌面端插件：在顶部标题栏的会话摘要右侧显示当前会话的 8 位短 ID 徽章，悬停显示完整 36 位 UUID，点击一键复制完整 UUID 到剪贴板。
+<h1 align="center">Session UUID Badge</h1>
 
-## 特性
+<p align="center">
+  Lightweight, read-only titlebar UUID badge for <strong>Google Antigravity</strong> on macOS.
+</p>
 
-- **零改 `app.asar`、零重签**：不修改客户端安装包与官方数字签名，仅通过本机回环 `127.0.0.1` CDP（`DevToolsActivePort`）内存挂载。
-- **纯只读与严格隔离**：不读取凭据、不调用私有配额接口、不发起任何外部网络请求；仅附着 `http(s)://127.0.0.1:<port>/` 主窗口页面，自动排除 OAuth/登录页、`data:` 页与 iframe。
-- **不侵入 React 内部列表**：挂载在面包屑 `<nav>` 外层的 flex 容器末尾，避免干扰 React 对会话标题的更新；在窄窗口下随标题截断保持可见。
-- **原生主题自适应**：全部配色复用宿主语义 CSS 变量（`--foreground`、`--muted-foreground`、`--border`、`--background`、`--card`、`--success`），自动适配浅色/深色与原生 `/theme` 预设。
-- **完整交互与无残留卸载**：支持 `-webkit-app-region: no-drag` 防拖拽拦截、防裁剪浮动 Tooltip、剪贴板 API + `execCommand` 回退、SPA 路由切换监听；停用或退出时通过 `SIGTERM`/`SIGINT` 移除注入节点、样式、`MutationObserver` 与 `history` 包装。
-- **零第三方依赖**：纯 Node.js（利用宿主自带 `node:fs` / `fetch` / `WebSocket`），无需 `npm install`。
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-macOS-000000?logo=apple&logoColor=white" alt="macOS" />
+  <img src="https://img.shields.io/badge/dependencies-zero-2ea44f" alt="Zero Dependencies" />
+  <a href="https://github.com/jim4526yh-lab/session-uuid-badge/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/jim4526yh-lab/session-uuid-badge/test.yml?label=tests" alt="Tests" /></a>
+  <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" />
+</p>
 
-## 使用前提
+<p align="center">
+  <a href="#english">English</a> · <a href="#简体中文">简体中文</a>
+</p>
 
-Antigravity 桌面端需以 `--remote-debugging-port=0` 启动（例如通过终端执行 `open -n -a /Applications/Antigravity.app --args --remote-debugging-port=0` 或 `agyopen`）。未携带该参数时，本插件不会改动客户端，仅在后台等待调试端口出现。
+---
 
-## 安装与开发测试
+## English
 
-```bash
-git clone https://github.com/jim4526yh-lab/session-uuid-badge.git ~/.gemini/config/plugins/session-uuid-badge
-```
+Displays the active conversation's 8-character short UUID next to the titlebar breadcrumb in **Google Antigravity** (macOS). Hover to inspect the full 36-character UUID; click to copy.
 
-在 Antigravity 的 **Customizations → Installed**（或 `customization://session-uuid-badge`）中启用 **Session UUID Badge**。
+> **Platform:** macOS only. Zero `app.asar` patching, zero third-party dependencies, loopback-only (`127.0.0.1`) CDP.
 
-运行单元测试：
+### Quick Start
+
+1. **Install the plugin**
+   ```bash
+   git clone https://github.com/jim4526yh-lab/session-uuid-badge.git \
+     ~/.gemini/config/plugins/session-uuid-badge
+   ```
+
+2. **Launch Antigravity with local CDP enabled**
+   Quit any running Antigravity instance first (`Cmd + Q`), then launch:
+   ```bash
+   open -n -a /Applications/Antigravity.app --args --remote-debugging-port=0
+   ```
+   *(Optional: add a shell alias in `~/.zshrc`, e.g. `alias agy-cdp='open -n -a /Applications/Antigravity.app --args --remote-debugging-port=0'`.)*
+
+3. **Enable the plugin**
+   Open **Customizations → Installed** (or `customization://session-uuid-badge`) in Antigravity and enable **Session UUID Badge**.
+
+### Highlights
+
+- **Read-only & non-invasive:** No `app.asar` modification or re-signing; attaches only to loopback `127.0.0.1` hub pages (excludes OAuth, `data:`, and iframes).
+- **Theme-aware UI:** Uses native host CSS variables, supports light/dark & custom `/theme` presets, and cleans up DOM/listeners on disable.
+- **Zero dependencies:** Runs on Node.js built-ins (`node:fs`, `fetch`, `WebSocket`).
+
+### Test
 
 ```bash
 node --test test/badge.test.mjs
 ```
 
-## 边界说明
+### Notes
 
-- **合规边界**：与 `usage-monitor` 顶栏胶囊等社区插件一致，本地 CDP 运行时注入不改写 `app.asar`、凭据或网络请求，但在客户端服务条款字面上仍属于未显式授权的本地调试通道，并非像纯原生 `/theme` 插件那样完全零灰区。
-- **宿主更新**：若未来版本更改了顶部标题栏面包屑 DOM（当前适配 `2.42.0` 的 `[data-testid="breadcrumb-segment"]` 与 `/c/<uuid>` 路由），或禁用 `--remote-debugging-port=0`，需同步更新 `sidecars/badge/injector.mjs`。
+- If Antigravity is launched without `--remote-debugging-port=0`, the sidecar stays idle without modifying the client.
+- Tested on Antigravity `2.42.0` (`/c/<uuid>` routes and `[data-testid="breadcrumb-segment"]`). Future UI updates may require adjusting `sidecars/badge/injector.mjs`.
+
+### Authors
+
+Co-developed by [@jim4526yh-lab](https://github.com/jim4526yh-lab) & **Gemini**.
+
+---
+
+## 简体中文
+
+轻量、纯只读的 **Google Antigravity**（macOS）顶部标题栏插件：在会话面包屑右侧显示当前会话的 8 位短 UUID，悬停查看完整 36 位 UUID，点击一键复制。
+
+> **支持平台：** 仅支持 macOS。零修改 `app.asar`、零第三方依赖、仅通过本机回环 `127.0.0.1` CDP 内存挂载。
+
+### 快速上手
+
+1. **克隆到插件目录**
+   ```bash
+   git clone https://github.com/jim4526yh-lab/session-uuid-badge.git \
+     ~/.gemini/config/plugins/session-uuid-badge
+   ```
+
+2. **带本地调试端口启动 Antigravity**
+   先彻底退出已打开的 Antigravity（`Cmd + Q`），再在终端运行：
+   ```bash
+   open -n -a /Applications/Antigravity.app --args --remote-debugging-port=0
+   ```
+   *（可选：在 `~/.zshrc` 中加一行快捷命令，例如 `alias agy-cdp='open -n -a /Applications/Antigravity.app --args --remote-debugging-port=0'`。）*
+
+3. **启用插件**
+   在 Antigravity 中进入 **Customizations → Installed**（或访问 `customization://session-uuid-badge`），开启 **Session UUID Badge** 即可生效。
+
+### 核心特性
+
+- **纯只读与零侵入**：不改 `app.asar`、不破坏签名、不发外网请求；仅附着本机 `127.0.0.1` 主窗口，自动排除登录页、`data:` 与 iframe。
+- **原生主题自适应与无残留卸载**：复用宿主语义 CSS 变量，自动适配浅色/深色与 `/theme`；停用或退出时自动清理注入节点与监听。
+- **零第三方依赖**：仅依赖 Node.js 内置能力，无需 `npm install`。
+
+### 运行测试
+
+```bash
+node --test test/badge.test.mjs
+```
+
+### 说明
+
+- 未使用 `--remote-debugging-port=0` 启动时，后台 sidecar 会保持静默等待，不对客户端做任何改动。
+- 当前适配 Antigravity `2.42.0` 标题栏 DOM（`[data-testid="breadcrumb-segment"]` 与 `/c/<uuid>` 路由）；若未来版本结构变更，需同步调整 `sidecars/badge/injector.mjs`。
+
+### 开发者
+
+由 [@jim4526yh-lab](https://github.com/jim4526yh-lab) 与 **Gemini** 共同开发。

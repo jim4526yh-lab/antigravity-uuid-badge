@@ -2,10 +2,10 @@
   "name": "session-uuid-badge",
   "displayName": "Session UUID Badge",
   "version": "1.0.0",
-  "description": "轻量只读的顶部标题栏会话 UUID 徽章：在会话摘要右侧显示 8 位短 ID，悬停展示完整 36 位 UUID，点击一键复制。零修改 app.asar，仅经本机回环 CDP 内存挂载。",
+  "description": "Lightweight, read-only macOS titlebar UUID badge for Antigravity: shows the 8-char short ID, full UUID on hover, and one-click copy via local loopback CDP.",
   "logo": "assets/logo.svg",
   "author": {
-    "name": "jim4526yh-lab",
+    "name": "jim4526yh-lab & Gemini",
     "url": "https://github.com/jim4526yh-lab"
   },
   "homepage": "https://github.com/jim4526yh-lab/session-uuid-badge",

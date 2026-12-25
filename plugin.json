@@ -1,5 +1,5 @@
 {
-  "name": "session-uuid-badge",
+  "name": "antigravity-uuid-badge",
   "displayName": "Session UUID Badge",
   "version": "1.0.0",
   "description": "Lightweight, read-only macOS titlebar UUID badge for Antigravity: shows the 8-char short ID, full UUID on hover, and one-click copy via local loopback CDP.",
@@ -8,10 +8,10 @@
     "name": "jim4526yh-lab & Gemini",
     "url": "https://github.com/jim4526yh-lab"
   },
-  "homepage": "https://github.com/jim4526yh-lab/session-uuid-badge",
+  "homepage": "https://github.com/jim4526yh-lab/antigravity-uuid-badge",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jim4526yh-lab/session-uuid-badge"
+    "url": "https://github.com/jim4526yh-lab/antigravity-uuid-badge"
   },
   "suggestedPrompts": [
     "检查 Session UUID Badge 插件的运行状态",

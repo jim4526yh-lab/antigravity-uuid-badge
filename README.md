@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/logo.svg" width="84" alt="Session UUID Badge logo" />
+  <img src="assets/logo.svg" width="84" alt="Antigravity UUID Badge logo" />
 </p>
 
-<h1 align="center">Session UUID Badge</h1>
+<h1 align="center">Antigravity UUID Badge</h1>
 
 <p align="center">
   Lightweight, read-only titlebar UUID badge for <strong>Google Antigravity</strong> on macOS.
@@ -11,7 +11,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/platform-macOS-000000?logo=apple&logoColor=white" alt="macOS" />
   <img src="https://img.shields.io/badge/dependencies-zero-2ea44f" alt="Zero Dependencies" />
-  <a href="https://github.com/jim4526yh-lab/session-uuid-badge/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/jim4526yh-lab/session-uuid-badge/test.yml?label=tests" alt="Tests" /></a>
+  <a href="https://github.com/jim4526yh-lab/antigravity-uuid-badge/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/jim4526yh-lab/antigravity-uuid-badge/test.yml?label=tests" alt="Tests" /></a>
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" />
 </p>
 
@@ -31,8 +31,8 @@ Displays the active conversation's 8-character short UUID next to the titlebar b
 
 1. **Install the plugin**
    ```bash
-   git clone https://github.com/jim4526yh-lab/session-uuid-badge.git \
-     ~/.gemini/config/plugins/session-uuid-badge
+   git clone https://github.com/jim4526yh-lab/antigravity-uuid-badge.git \
+     ~/.gemini/config/plugins/antigravity-uuid-badge
    ```
 
 2. **Launch Antigravity with local CDP enabled**
@@ -43,7 +43,7 @@ Displays the active conversation's 8-character short UUID next to the titlebar b
    *(Optional: add a shell alias in `~/.zshrc`, e.g. `alias agy-cdp='open -n -a /Applications/Antigravity.app --args --remote-debugging-port=0'`.)*
 
 3. **Enable the plugin**
-   Open **Customizations → Installed** (or `customization://session-uuid-badge`) in Antigravity and enable **Session UUID Badge**.
+   Open **Customizations → Installed** (or `customization://antigravity-uuid-badge`) in Antigravity and enable **Session UUID Badge**.
 
 ### Highlights
 
@@ -78,8 +78,8 @@ Co-developed by [@jim4526yh-lab](https://github.com/jim4526yh-lab) & **Gemini**.
 
 1. **克隆到插件目录**
    ```bash
-   git clone https://github.com/jim4526yh-lab/session-uuid-badge.git \
-     ~/.gemini/config/plugins/session-uuid-badge
+   git clone https://github.com/jim4526yh-lab/antigravity-uuid-badge.git \
+     ~/.gemini/config/plugins/antigravity-uuid-badge
    ```
 
 2. **带本地调试端口启动 Antigravity**
@@ -90,7 +90,7 @@ Co-developed by [@jim4526yh-lab](https://github.com/jim4526yh-lab) & **Gemini**.
    *（可选：在 `~/.zshrc` 中加一行快捷命令，例如 `alias agy-cdp='open -n -a /Applications/Antigravity.app --args --remote-debugging-port=0'`。）*
 
 3. **启用插件**
-   在 Antigravity 中进入 **Customizations → Installed**（或访问 `customization://session-uuid-badge`），开启 **Session UUID Badge** 即可生效。
+   在 Antigravity 中进入 **Customizations → Installed**（或访问 `customization://antigravity-uuid-badge`），开启 **Session UUID Badge** 即可生效。
 
 ### 核心特性
 

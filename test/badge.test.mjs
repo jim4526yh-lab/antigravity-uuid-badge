@@ -30,7 +30,7 @@ test('plugin.json and sidecar.json are valid and stay within allowed fields', ()
   for (const key of Object.keys(manifest)) {
     assert.ok(allowed.has(key), `Unexpected top-level field in plugin.json: ${key}`);
   }
-  assert.equal(manifest.name, 'session-uuid-badge');
+  assert.equal(manifest.name, 'antigravity-uuid-badge');
   assert.ok(fs.existsSync(path.join(ROOT, manifest.logo)));
 
   const sidecar = JSON.parse(fs.readFileSync(path.join(ROOT, 'sidecars/badge/sidecar.json'), 'utf8'));

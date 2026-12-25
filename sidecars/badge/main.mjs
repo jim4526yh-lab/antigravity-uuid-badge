@@ -20,7 +20,7 @@ let pollTimer = null;
 function logOnce(key, message) {
   if (lastStatus === key) return;
   lastStatus = key;
-  console.log(`[session-uuid-badge] ${message}`);
+  console.log(`[antigravity-uuid-badge] ${message}`);
 }
 
 async function attachTarget(target) {
@@ -96,7 +96,7 @@ async function shutdown(signal) {
     clearInterval(pollTimer);
     pollTimer = null;
   }
-  console.log(`[session-uuid-badge] shutting down (${signal}), cleaning up renderer badge...`);
+  console.log(`[antigravity-uuid-badge] shutting down (${signal}), cleaning up renderer badge...`);
   const jobs = [];
   for (const [id, entry] of attached) {
     attached.delete(id);
@@ -127,7 +127,7 @@ async function shutdown(signal) {
 process.on('SIGTERM', () => { void shutdown('SIGTERM'); });
 process.on('SIGINT', () => { void shutdown('SIGINT'); });
 
-console.log('[session-uuid-badge] sidecar started');
+console.log('[antigravity-uuid-badge] sidecar started');
 await reconcile();
 pollTimer = setInterval(() => {
   void reconcile();

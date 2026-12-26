@@ -5,11 +5,11 @@
 <h1 align="center">Antigravity UUID Badge</h1>
 
 <p align="center">
-  Lightweight, read-only titlebar UUID badge for <strong>Google Antigravity</strong> on macOS.
+  Lightweight, read-only titlebar UUID badge for <strong>Google Antigravity</strong> on macOS &amp; Windows.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/platform-macOS-000000?logo=apple&logoColor=white" alt="macOS" />
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-0078D6" alt="macOS | Windows" />
   <img src="https://img.shields.io/badge/dependencies-zero-2ea44f" alt="Zero Dependencies" />
   <a href="https://github.com/jim4526yh-lab/antigravity-uuid-badge/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/jim4526yh-lab/antigravity-uuid-badge/test.yml?label=tests" alt="Tests" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-red.svg" alt="License: MITNC-1.1" /></a>
@@ -23,24 +23,39 @@
 
 ## English
 
-Displays the active conversation's 8-character short UUID next to the titlebar breadcrumb in **Google Antigravity** (macOS). Hover to inspect the full 36-character UUID; click to copy.
+Displays the active conversation's 8-character short UUID next to the titlebar breadcrumb in **Google Antigravity** (macOS & Windows). Hover to inspect the full 36-character UUID; click to copy.
 
-> **Platform:** macOS only. Zero `app.asar` patching, zero third-party dependencies, loopback-only (`127.0.0.1`) CDP.
+> **Platform:** macOS & Windows. Zero `app.asar` patching, zero third-party dependencies, loopback-only (`127.0.0.1`) CDP.
 
 ### Quick Start
 
 1. **Install the plugin**
+
+   **macOS:**
    ```bash
    git clone https://github.com/jim4526yh-lab/antigravity-uuid-badge.git \
      ~/.gemini/config/plugins/antigravity-uuid-badge
    ```
 
+   **Windows (PowerShell):**
+   ```powershell
+   git clone https://github.com/jim4526yh-lab/antigravity-uuid-badge.git `
+     "$env:USERPROFILE\.gemini\config\plugins\antigravity-uuid-badge"
+   ```
+
 2. **Launch Antigravity with local CDP enabled**
-   Quit any running Antigravity instance first (`Cmd + Q`), then launch:
+
+   **macOS:** Quit any running Antigravity instance first (`Cmd + Q`), then launch:
    ```bash
    open -n -a /Applications/Antigravity.app --args --remote-debugging-port=0
    ```
    *(Optional: add a shell alias in `~/.zshrc`, e.g. `alias agy-cdp='open -n -a /Applications/Antigravity.app --args --remote-debugging-port=0'`.)*
+
+   **Windows (PowerShell):** Quit any running Antigravity instance first, then launch:
+   ```powershell
+   & "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" --remote-debugging-port=0
+   ```
+   *(Optional: append `--remote-debugging-port=0` to the **Target** field of your Antigravity shortcut or Dock pin arguments.)*
 
 3. **Enable the plugin**
    Open **Customizations → Installed** (or `customization://antigravity-uuid-badge`) in Antigravity and enable **Session UUID Badge**.
@@ -58,6 +73,12 @@ Displays the active conversation's 8-character short UUID next to the titlebar b
 node --test test/badge.test.mjs
 ```
 
+On Windows without a global `node` in `PATH`, you can run tests with Antigravity's bundled runtime:
+
+```powershell
+& "$env:APPDATA\Antigravity\bin\agy-node.cmd" --test test/badge.test.mjs
+```
+
 ### Notes
 
 - If Antigravity is launched without `--remote-debugging-port=0`, the sidecar stays idle without modifying the client.
@@ -71,24 +92,39 @@ Co-developed by [@jim4526yh-lab](https://github.com/jim4526yh-lab) & **Gemini**.
 
 ## 简体中文
 
-轻量、纯只读的 **Google Antigravity**（macOS）顶部标题栏插件：在会话面包屑右侧显示当前会话的 8 位短 UUID，悬停查看完整 36 位 UUID，点击一键复制。
+轻量、纯只读的 **Google Antigravity**（macOS & Windows）顶部标题栏插件：在会话面包屑右侧显示当前会话的 8 位短 UUID，悬停查看完整 36 位 UUID，点击一键复制。
 
-> **支持平台：** 仅支持 macOS。零修改 `app.asar`、零第三方依赖、仅通过本机回环 `127.0.0.1` CDP 内存挂载。
+> **支持平台：** macOS 与 Windows。零修改 `app.asar`、零第三方依赖、仅通过本机回环 `127.0.0.1` CDP 内存挂载。
 
 ### 快速上手
 
 1. **克隆到插件目录**
+
+   **macOS：**
    ```bash
    git clone https://github.com/jim4526yh-lab/antigravity-uuid-badge.git \
      ~/.gemini/config/plugins/antigravity-uuid-badge
    ```
 
+   **Windows（PowerShell）：**
+   ```powershell
+   git clone https://github.com/jim4526yh-lab/antigravity-uuid-badge.git `
+     "$env:USERPROFILE\.gemini\config\plugins\antigravity-uuid-badge"
+   ```
+
 2. **带本地调试端口启动 Antigravity**
-   先彻底退出已打开的 Antigravity（`Cmd + Q`），再在终端运行：
+
+   **macOS：** 先彻底退出已打开的 Antigravity（`Cmd + Q`），再在终端运行：
    ```bash
    open -n -a /Applications/Antigravity.app --args --remote-debugging-port=0
    ```
    *（可选：在 `~/.zshrc` 中加一行快捷命令，例如 `alias agy-cdp='open -n -a /Applications/Antigravity.app --args --remote-debugging-port=0'`。）*
+
+   **Windows（PowerShell）：** 先彻底退出已打开的 Antigravity，再运行：
+   ```powershell
+   & "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" --remote-debugging-port=0
+   ```
+   *（可选：在 Antigravity 快捷方式属性「目标」末尾或 Dock 固定项启动参数中加上 `--remote-debugging-port=0`。）*
 
 3. **启用插件**
    在 Antigravity 中进入 **Customizations → Installed**（或访问 `customization://antigravity-uuid-badge`），开启 **Session UUID Badge** 即可生效。
@@ -104,6 +140,12 @@ Co-developed by [@jim4526yh-lab](https://github.com/jim4526yh-lab) & **Gemini**.
 
 ```bash
 node --test test/badge.test.mjs
+```
+
+如果 Windows 上未安装全局 `node`，也可以直接使用 Antigravity 自带的运行时执行测试：
+
+```powershell
+& "$env:APPDATA\Antigravity\bin\agy-node.cmd" --test test/badge.test.mjs
 ```
 
 ### 说明

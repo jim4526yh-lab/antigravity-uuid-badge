@@ -4,7 +4,9 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -105,11 +107,75 @@ test('isHubPageTarget allows only loopback hub pages and rejects external/data/i
 
 test('getDevToolsPortCandidates returns expected platform paths', () => {
   const mac = getDevToolsPortCandidates('darwin', '/Users/alice', {});
-  assert.ok(mac[0].endsWith('Library/Application Support/Antigravity/DevToolsActivePort'));
-  const win = getDevToolsPortCandidates('win32', 'C:\\Users\\alice', { APPDATA: 'C:\\Users\\alice\\AppData\\Roaming' });
-  assert.ok(win.some((p) => p.includes('Antigravity') && p.endsWith('DevToolsActivePort')));
+  assert.equal(mac[0], '/Users/alice/Library/Application Support/Antigravity/DevToolsActivePort');
+  assert.equal(mac[1], '/Users/alice/Library/Application Support/Antigravity Desktop/DevToolsActivePort');
+
+  const win = getDevToolsPortCandidates('win32', 'C:\\Users\\alice', {
+    APPDATA: 'C:\\Users\\alice\\AppData\\Roaming',
+    LOCALAPPDATA: 'C:\\Users\\alice\\AppData\\Local',
+  });
+  assert.deepEqual(win, [
+    'C:\\Users\\alice\\AppData\\Roaming\\Antigravity\\DevToolsActivePort',
+    'C:\\Users\\alice\\AppData\\Local\\Antigravity\\DevToolsActivePort',
+  ]);
+
+  const winFallback = getDevToolsPortCandidates('win32', 'C:\\Users\\alice', {});
+  assert.deepEqual(winFallback, [
+    'C:\\Users\\alice\\AppData\\Roaming\\Antigravity\\DevToolsActivePort',
+    'C:\\Users\\alice\\AppData\\Local\\Antigravity\\DevToolsActivePort',
+  ]);
+
+  const winDedup = getDevToolsPortCandidates('win32', 'C:\\Users\\alice', {
+    APPDATA: 'C:\\Custom',
+    LOCALAPPDATA: 'C:\\Custom',
+  });
+  assert.deepEqual(winDedup, ['C:\\Custom\\Antigravity\\DevToolsActivePort']);
+
+  const winOverride = getDevToolsPortCandidates('win32', 'C:\\Users\\alice', {
+    ANTIGRAVITY_USER_DATA_DIR: 'D:\\AgyData',
+    APPDATA: 'C:\\Users\\alice\\AppData\\Roaming',
+  });
+  assert.equal(winOverride[0], 'D:\\AgyData\\DevToolsActivePort');
+
   const linux = getDevToolsPortCandidates('linux', '/home/alice', { XDG_CONFIG_HOME: '/home/alice/.cfg' });
   assert.equal(linux[0], '/home/alice/.cfg/Antigravity/DevToolsActivePort');
+});
+
+test('sidecar main.mjs stays alive waiting for DevToolsActivePort instead of exiting immediately', async () => {
+  const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-uuid-badge-test-'));
+  const child = spawn(process.execPath, [path.join(ROOT, 'sidecars/badge/main.mjs')], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: {
+      ...process.env,
+      HOME: emptyDir,
+      USERPROFILE: emptyDir,
+      APPDATA: path.join(emptyDir, 'AppData', 'Roaming'),
+      LOCALAPPDATA: path.join(emptyDir, 'AppData', 'Local'),
+      XDG_CONFIG_HOME: path.join(emptyDir, '.config'),
+      ANTIGRAVITY_USER_DATA_DIR: '',
+    },
+  });
+  let exitedEarly = false;
+  let exitCode = null;
+  let stdout = '';
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (chunk) => { stdout += chunk; });
+  child.once('exit', (code) => {
+    exitedEarly = true;
+    exitCode = code;
+  });
+  try {
+    await new Promise((r) => setTimeout(r, 350));
+    assert.equal(exitedEarly, false, `Sidecar exited early with code ${exitCode}; stdout=${stdout}`);
+    assert.ok(stdout.includes('DevToolsActivePort not found'), `Unexpected stdout: ${stdout}`);
+  } finally {
+    child.kill();
+    await new Promise((resolve) => {
+      if (child.exitCode !== null || child.signalCode !== null) resolve();
+      else child.once('exit', () => resolve());
+    });
+    fs.rmSync(emptyDir, { recursive: true, force: true });
+  }
 });
 
 test('i18n covers all 30 official Antigravity locales with non-empty translations', () => {

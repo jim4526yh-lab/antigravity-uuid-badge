@@ -21,18 +21,25 @@ export function getDevToolsPortCandidates(
   home = os.homedir(),
   env = process.env,
 ) {
+  const pathMod = platform === 'win32' ? path.win32 : path.posix;
   const out = [];
+  const pushUnique = (candidate) => {
+    if (candidate && !out.includes(candidate)) out.push(candidate);
+  };
+  if (env?.ANTIGRAVITY_USER_DATA_DIR) {
+    pushUnique(pathMod.join(env.ANTIGRAVITY_USER_DATA_DIR, 'DevToolsActivePort'));
+  }
   if (platform === 'darwin') {
-    out.push(
-      path.join(home, 'Library', 'Application Support', 'Antigravity', 'DevToolsActivePort'),
-      path.join(home, 'Library', 'Application Support', 'Antigravity Desktop', 'DevToolsActivePort'),
-    );
+    pushUnique(pathMod.join(home, 'Library', 'Application Support', 'Antigravity', 'DevToolsActivePort'));
+    pushUnique(pathMod.join(home, 'Library', 'Application Support', 'Antigravity Desktop', 'DevToolsActivePort'));
   } else if (platform === 'win32') {
-    if (env.APPDATA) out.push(path.join(env.APPDATA, 'Antigravity', 'DevToolsActivePort'));
-    if (env.LOCALAPPDATA) out.push(path.join(env.LOCALAPPDATA, 'Antigravity', 'DevToolsActivePort'));
+    const appData = env?.APPDATA || (home ? pathMod.join(home, 'AppData', 'Roaming') : '');
+    const localAppData = env?.LOCALAPPDATA || (home ? pathMod.join(home, 'AppData', 'Local') : '');
+    if (appData) pushUnique(pathMod.join(appData, 'Antigravity', 'DevToolsActivePort'));
+    if (localAppData) pushUnique(pathMod.join(localAppData, 'Antigravity', 'DevToolsActivePort'));
   } else {
-    const xdg = env.XDG_CONFIG_HOME || path.join(home, '.config');
-    out.push(path.join(xdg, 'Antigravity', 'DevToolsActivePort'));
+    const xdg = env?.XDG_CONFIG_HOME || pathMod.join(home, '.config');
+    pushUnique(pathMod.join(xdg, 'Antigravity', 'DevToolsActivePort'));
   }
   return out;
 }

@@ -6,7 +6,7 @@
 import { buildBrowserI18nSource } from './i18n.mjs';
 
 export const BADGE_GLOBAL_KEY = '__agySessionUuidBadge';
-export const BADGE_VERSION = '1.1.0';
+export const BADGE_VERSION = '1.2.0';
 export const UUID_ROUTE_RE =
   /^\/c\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i;
 export const UUID_EXACT_RE =

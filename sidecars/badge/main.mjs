@@ -126,10 +126,12 @@ async function shutdown(signal) {
 
 process.on('SIGTERM', () => { void shutdown('SIGTERM'); });
 process.on('SIGINT', () => { void shutdown('SIGINT'); });
+if (process.platform === 'win32') {
+  process.on('SIGBREAK', () => { void shutdown('SIGBREAK'); });
+}
 
 console.log('[antigravity-uuid-badge] sidecar started');
 await reconcile();
 pollTimer = setInterval(() => {
   void reconcile();
 }, POLL_INTERVAL_MS);
-pollTimer.unref?.();

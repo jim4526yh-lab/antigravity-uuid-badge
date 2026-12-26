@@ -1,8 +1,8 @@
 {
   "name": "antigravity-uuid-badge",
   "displayName": "Session UUID Badge",
-  "version": "1.0.0",
-  "description": "Lightweight, read-only macOS titlebar UUID badge for Antigravity: shows the 8-char short ID, full UUID on hover, and one-click copy via local loopback CDP.",
+  "version": "1.1.0",
+  "description": "Lightweight, read-only macOS titlebar UUID badge for Antigravity: shows the 8-char short ID, full UUID on hover, one-click copy, and automatic UI localization across Antigravity's 30+ languages.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "jim4526yh-lab & Gemini",

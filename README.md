@@ -48,6 +48,7 @@ Displays the active conversation's 8-character short UUID next to the titlebar b
 ### Highlights
 
 - **Read-only & non-invasive:** No `app.asar` modification or re-signing; attaches only to loopback `127.0.0.1` hub pages (excludes OAuth, `data:`, and iframes).
+- **Follows Antigravity's UI language:** Automatically matches Antigravity's active locale across all 30+ supported UI languages (plus common regional/RTL locales), updates live when you switch languages in Settings without restarting, and preserves LTR UUID formatting in RTL layouts.
 - **Theme-aware UI:** Uses native host CSS variables, supports light/dark & custom `/theme` presets, and cleans up DOM/listeners on disable.
 - **Zero dependencies:** Runs on Node.js built-ins (`node:fs`, `fetch`, `WebSocket`).
 
@@ -60,7 +61,7 @@ node --test test/badge.test.mjs
 ### Notes
 
 - If Antigravity is launched without `--remote-debugging-port=0`, the sidecar stays idle without modifying the client.
-- Tested on Antigravity `2.42.0` (`/c/<uuid>` routes and `[data-testid="breadcrumb-segment"]`). Future UI updates may require adjusting `sidecars/badge/injector.mjs`.
+- Tested on Antigravity `2.42.0`–`2.43.1` (`/c/<uuid>` routes, `[data-testid="breadcrumb-segment"]`, and `<html lang>` / `chrome.i18n.getUILanguage()`). Future UI updates may require adjusting `sidecars/badge/injector.mjs`.
 
 ### Authors
 
@@ -95,6 +96,7 @@ Co-developed by [@jim4526yh-lab](https://github.com/jim4526yh-lab) & **Gemini**.
 ### 核心特性
 
 - **纯只读与零侵入**：不改 `app.asar`、不破坏签名、不发外网请求；仅附着本机 `127.0.0.1` 主窗口，自动排除登录页、`data:` 与 iframe。
+- **自动跟随 Antigravity 语言**：原生覆盖 Antigravity 支持的全部 30+ 种界面语言（并兼容常见地区变体与 RTL 布局），在设置中切换语言时无需重启即可实时更新提示文字与无障碍标签。
 - **原生主题自适应与无残留卸载**：复用宿主语义 CSS 变量，自动适配浅色/深色与 `/theme`；停用或退出时自动清理注入节点与监听。
 - **零第三方依赖**：仅依赖 Node.js 内置能力，无需 `npm install`。
 
@@ -107,7 +109,7 @@ node --test test/badge.test.mjs
 ### 说明
 
 - 未使用 `--remote-debugging-port=0` 启动时，后台 sidecar 会保持静默等待，不对客户端做任何改动。
-- 当前适配 Antigravity `2.42.0` 标题栏 DOM（`[data-testid="breadcrumb-segment"]` 与 `/c/<uuid>` 路由）；若未来版本结构变更，需同步调整 `sidecars/badge/injector.mjs`。
+- 当前适配 Antigravity `2.42.0`–`2.43.1` 标题栏 DOM（`[data-testid="breadcrumb-segment"]`、`/c/<uuid>` 路由与 `<html lang>` / `chrome.i18n.getUILanguage()`）；若未来版本结构变更，需同步调整 `sidecars/badge/injector.mjs`。
 
 ### 开发者
 

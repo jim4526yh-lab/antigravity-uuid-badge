@@ -3,8 +3,10 @@
  * for mounting the active conversation UUID badge in the Antigravity titlebar.
  */
 
+import { buildBrowserI18nSource } from './i18n.mjs';
+
 export const BADGE_GLOBAL_KEY = '__agySessionUuidBadge';
-export const BADGE_VERSION = '1.0.0';
+export const BADGE_VERSION = '1.1.0';
 export const UUID_ROUTE_RE =
   /^\/c\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i;
 export const UUID_EXACT_RE =
@@ -35,6 +37,11 @@ export function extractConversationUuid(href) {
  * @returns {string}
  */
 export function buildInjectScript() {
+  const i18nSource = buildBrowserI18nSource()
+    .split('\n')
+    .map((line) => '  ' + line)
+    .join('\n');
+
   return `(() => {
   'use strict';
   const GLOBAL_KEY = ${JSON.stringify(BADGE_GLOBAL_KEY)};
@@ -45,12 +52,16 @@ export function buildInjectScript() {
   const ROUTE_RE = /^\\/c\\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\\/|$)/i;
   const EXACT_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+${i18nSource}
+
   if (window[GLOBAL_KEY] && typeof window[GLOBAL_KEY].dispose === 'function') {
     try { window[GLOBAL_KEY].dispose(); } catch {}
   }
 
   let disposed = false;
   let currentUuid = null;
+  let currentLocale = detectHostLocale();
+  let currentRtl = isHostRtl(currentLocale);
   let copiedTimer = null;
   let copied = false;
   let scheduleTimer = null;
@@ -59,6 +70,7 @@ export function buildInjectScript() {
   let tooltipEl = null;
   let styleEl = null;
   let observer = null;
+  let langObserver = null;
 
   const origPushState = history.pushState;
   const origReplaceState = history.replaceState;
@@ -106,7 +118,7 @@ export function buildInjectScript() {
       '[' + BADGE_ATTR + '="true"]{',
       '  -webkit-app-region:no-drag;app-region:no-drag;',
       '  display:inline-flex;align-items:center;gap:4px;flex-shrink:0;',
-      '  height:20px;padding:0 6px;margin-left:2px;',
+      '  height:20px;padding:0 6px;margin-inline-start:2px;',
       '  border-radius:6px;',
       '  border:1px solid var(--border, rgba(128,128,128,0.28));',
       '  background:color-mix(in srgb, var(--foreground, #888) 5%, transparent);',
@@ -128,6 +140,7 @@ export function buildInjectScript() {
       '  border-color:color-mix(in srgb, var(--success, #16a34a) 42%, transparent);',
       '}',
       '[' + BADGE_ATTR + '="true"] svg{width:11px;height:11px;flex-shrink:0;opacity:.85;}',
+      '[' + BADGE_ATTR + '="true"] .agy-uuid-short{direction:ltr;unicode-bidi:isolate;}',
       '[' + TOOLTIP_ATTR + '="true"]{',
       '  position:fixed;top:0;left:0;z-index:2147483000;pointer-events:none;',
       '  display:inline-flex;align-items:center;gap:8px;',
@@ -143,6 +156,7 @@ export function buildInjectScript() {
       '  transition:opacity .12s ease,transform .12s ease;',
       '}',
       '[' + TOOLTIP_ATTR + '="true"][data-visible="true"]{opacity:1;transform:translateY(0);}',
+      '[' + TOOLTIP_ATTR + '="true"] .agy-uuid-value{direction:ltr;unicode-bidi:isolate;}',
       '[' + TOOLTIP_ATTR + '="true"] .agy-uuid-hint{',
       '  font-family:system-ui,-apple-system,sans-serif;font-size:10.5px;',
       '  color:var(--muted-foreground, #666);',
@@ -175,12 +189,20 @@ export function buildInjectScript() {
 
   function updateBadgeContent() {
     if (!badgeEl || !currentUuid) return;
+    currentLocale = detectHostLocale();
+    currentRtl = isHostRtl(currentLocale);
+    const msg = getLocaleMessages(currentLocale);
     const shortId = currentUuid.slice(0, 8);
     badgeEl.dataset.uuid = currentUuid;
     badgeEl.dataset.copied = copied ? 'true' : 'false';
-    badgeEl.setAttribute('aria-label', '会话 UUID ' + currentUuid + '，点击复制完整 UUID');
+    badgeEl.setAttribute(
+      'aria-label',
+      'UUID ' + currentUuid + ' — ' + (copied ? msg.copied : msg.clickToCopy),
+    );
     badgeEl.textContent = '';
     const span = document.createElement('span');
+    span.className = 'agy-uuid-short';
+    span.dir = 'ltr';
     span.textContent = shortId;
     badgeEl.appendChild(span);
     badgeEl.appendChild(renderIcon(copied));
@@ -203,14 +225,20 @@ export function buildInjectScript() {
       if (tooltipEl) tooltipEl.dataset.visible = 'false';
       return;
     }
+    currentLocale = detectHostLocale();
+    currentRtl = isHostRtl(currentLocale);
+    const msg = getLocaleMessages(currentLocale);
     const tip = ensureTooltip();
+    tip.dir = currentRtl ? 'rtl' : 'ltr';
     tip.dataset.copied = copied ? 'true' : 'false';
     tip.textContent = '';
     const uuidSpan = document.createElement('span');
+    uuidSpan.className = 'agy-uuid-value';
+    uuidSpan.dir = 'ltr';
     uuidSpan.textContent = currentUuid;
     const hintSpan = document.createElement('span');
     hintSpan.className = 'agy-uuid-hint';
-    hintSpan.textContent = copied ? '已复制' : '点击复制';
+    hintSpan.textContent = copied ? msg.copied : msg.clickToCopy;
     tip.appendChild(uuidSpan);
     tip.appendChild(hintSpan);
 
@@ -218,7 +246,8 @@ export function buildInjectScript() {
     tip.dataset.visible = 'true';
     const tipRect = tip.getBoundingClientRect();
     const pad = 8;
-    const left = Math.max(pad, Math.min(rect.left, window.innerWidth - tipRect.width - pad));
+    const preferredLeft = currentRtl ? rect.right - tipRect.width : rect.left;
+    const left = Math.max(pad, Math.min(preferredLeft, window.innerWidth - tipRect.width - pad));
     const top = Math.min(rect.bottom + 6, window.innerHeight - tipRect.height - pad);
     tip.style.left = Math.round(left) + 'px';
     tip.style.top = Math.round(top) + 'px';
@@ -378,6 +407,17 @@ export function buildInjectScript() {
     hideTooltip();
   }
 
+  function onLocaleChange() {
+    if (disposed) return;
+    const nextLocale = detectHostLocale();
+    const nextRtl = isHostRtl(nextLocale);
+    if (nextLocale === currentLocale && nextRtl === currentRtl) return;
+    currentLocale = nextLocale;
+    currentRtl = nextRtl;
+    updateBadgeContent();
+    if (hoverVisible) updateTooltip();
+  }
+
   function onMutations(mutations) {
     if (disposed) return;
     // Fast path: ignore high-frequency mutations inside our own nodes or when already synced.
@@ -401,6 +441,15 @@ export function buildInjectScript() {
   window.addEventListener('hashchange', onNavEvent);
   window.addEventListener('resize', onViewportChange);
   window.addEventListener('scroll', onViewportChange, true);
+  window.addEventListener('languagechange', onLocaleChange);
+
+  if (document.documentElement) {
+    langObserver = new MutationObserver(onLocaleChange);
+    langObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['lang', 'dir'],
+    });
+  }
 
   observer = new MutationObserver(onMutations);
   if (document.body) {
@@ -408,6 +457,13 @@ export function buildInjectScript() {
   } else {
     document.addEventListener('DOMContentLoaded', () => {
       if (!disposed && document.body) {
+        if (!langObserver && document.documentElement) {
+          langObserver = new MutationObserver(onLocaleChange);
+          langObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['lang', 'dir'],
+          });
+        }
         observer.observe(document.body, { childList: true, subtree: true });
         sync();
       }
@@ -420,12 +476,14 @@ export function buildInjectScript() {
     if (scheduleTimer) { clearTimeout(scheduleTimer); scheduleTimer = null; }
     if (copiedTimer) { clearTimeout(copiedTimer); copiedTimer = null; }
     if (observer) { observer.disconnect(); observer = null; }
+    if (langObserver) { langObserver.disconnect(); langObserver = null; }
     if (history.pushState === wrappedPushState) history.pushState = origPushState;
     if (history.replaceState === wrappedReplaceState) history.replaceState = origReplaceState;
     window.removeEventListener('popstate', onNavEvent);
     window.removeEventListener('hashchange', onNavEvent);
     window.removeEventListener('resize', onViewportChange);
     window.removeEventListener('scroll', onViewportChange, true);
+    window.removeEventListener('languagechange', onLocaleChange);
     if (badgeEl) {
       badgeEl.removeEventListener('click', onClick);
       badgeEl.removeEventListener('pointerdown', onPointerDown);
@@ -443,7 +501,13 @@ export function buildInjectScript() {
     }
   }
 
-  window[GLOBAL_KEY] = { version: VERSION, sync, dispose, getUuid: () => currentUuid };
+  window[GLOBAL_KEY] = {
+    version: VERSION,
+    sync,
+    dispose,
+    getUuid: () => currentUuid,
+    getLocale: () => currentLocale,
+  };
   sync();
 })();`;
 }
